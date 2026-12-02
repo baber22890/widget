@@ -229,14 +229,14 @@
   const DAYS_RU = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
   const BUS_TIME = "14:35";
   function toMinutes(timeStr) {
-    const [h, m] = timeStr.split(":").map(Number);
-    return h * 60 + m;
+    const parts = timeStr.split(":");
+    return Number(parts[0]) * 60 + Number(parts[1]);
   }
   function formatDuration(mins) {
-    if (mins < 60) return `${mins} мин`;
+    if (mins < 60) return mins + " мин";
     const h = Math.floor(mins / 60);
     const m = mins % 60;
-    return m == 0 ? `${h} ч` : `${h} ч ${m} мин`;
+    return m == 0 ? h + " ч" : h + " ч " + m + " мин";
   }
   function updateWidget() {
     const now = new Date();
@@ -245,7 +245,7 @@
     const todayLessons = SCHEDULE[day] || [];
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById("day-label").textContent = `${DAYS_RU[day]}, ${hh}:${mm}`;
+    document.getElementById("day-label").textContent = DAYS_RU[day] + ", " + hh + ":" + mm;
     const badgeEl = document.getElementById("status-badge");
     const titleEl = document.getElementById("current-title");
     const timeLeftEl = document.getElementById("time-left");
@@ -264,16 +264,16 @@
         const left = endM - currentMins;
         const total = endM - startM;
         const pct = Math.min(100, Math.max(0, ((currentMins - startM) / total) * 100));
-        badgeEl.textContent = `Урок ${i + 1}`;
+        badgeEl.textContent = "Урок " + (i + 1);
         titleEl.textContent = lesson.name;
-        timeLeftEl.innerHTML = `Конец через <strong>${left} мин</strong>`;
-        endTimeEl.textContent = `до ${lesson.end}`;
+        timeLeftEl.innerHTML = "Конец через <strong>" + left + " мин</strong>";
+        endTimeEl.textContent = "до " + lesson.end;
         progressContainer.style.display = "block";
-        progressFill.style.width = `${pct}%`;
+        progressFill.style.width = pct + "%";
         if (i + 1 < todayLessons.length) {
           const next = todayLessons[i + 1];
           nextTitleEl.textContent = next.name;
-          nextTimeEl.textContent = `в ${next.start}`;
+          nextTimeEl.textContent = "в " + next.start;
         } else {
           nextTitleEl.textContent = "Уроков больше нет";
           nextTimeEl.textContent = "Можно домой";
@@ -286,16 +286,16 @@
         const isMorning = (i == 0);
         badgeEl.textContent = isMorning ? "До уроков" : "Перемена";
         titleEl.textContent = lesson.name;
-        timeLeftEl.innerHTML = `Начало через <strong>${formatDuration(untilStart)}</strong>`;
-        endTimeEl.textContent = `${lesson.start} – ${lesson.end}`;
+        timeLeftEl.innerHTML = "Начало через <strong>" + formatDuration(untilStart) + "</strong>";
+        endTimeEl.textContent = lesson.start + " – " + lesson.end;
         progressContainer.style.display = "none";
         if (i + 1 < todayLessons.length) {
           const afterNext = todayLessons[i + 1];
           nextTitleEl.textContent = afterNext.name;
-          nextTimeEl.textContent = `после, в ${afterNext.start}`;
+          nextTimeEl.textContent = "после, в " + afterNext.start;
         } else {
           nextTitleEl.textContent = "Последний урок";
-          nextTimeEl.textContent = `конец в ${lesson.end}`;
+          nextTimeEl.textContent = "конец в " + lesson.end;
         }
         break;
       }
@@ -315,7 +315,7 @@
       if (SCHEDULE[nextDay].length > 0) {
         const firstNext = SCHEDULE[nextDay][0];
         nextTitleEl.textContent = firstNext.name;
-        nextTimeEl.textContent = `${DAYS_RU[nextDay].slice(0, 2)}, в ${firstNext.start}`;
+        nextTimeEl.textContent = DAYS_RU[nextDay].slice(0, 2) + ", в " + firstNext.start;
       }
     }
     const busMins = toMinutes(BUS_TIME);
@@ -327,7 +327,7 @@
       busSubEl.textContent = "Выходной";
     } else if (currentMins < busMins) {
       const diff = busMins - currentMins;
-      busTimerEl.textContent = `через ${formatDuration(diff)}`;
+      busTimerEl.textContent = "через " + formatDuration(diff);
       busTimerEl.className = diff <= 15 ? "mini-value bus-urgent" : "mini-value";
       busSubEl.textContent = diff <= 10 ? "Пора выходить!" : "Успеваешь";
     } else if (currentMins == busMins) {
